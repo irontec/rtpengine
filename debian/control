@@ -1,5 +1,6 @@
 Source: ngcp-rtpengine
 Section: net
+Priority: optional
 Maintainer: Sipwise Development Team <support@sipwise.com>
 Homepage: https://www.sipwise.com/
 Standards-Version: 4.7.2
