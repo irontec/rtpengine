@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# On removal, stop the daemon and unload the kernel module.
+# Upgrades keep rtpengine running (--no-restart-on-upgrade).
+if [ "$1" = "remove" ] ; then
+	systemctl stop rtpengine || true
+	rmmod "nft_rtpengine" 2>/dev/null || true
+fi
+
+
+#DEBHELPER#
+
+:

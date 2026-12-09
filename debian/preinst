@@ -1,0 +1,47 @@
+#!/bin/bash
+
+# Upgrading from rtpengine mr11.5 (iptables): the old xt_RTPENGINE module
+# must be unloaded before nft_rtpengine is loaded, otherwise both modules
+# register /proc/rtpengine and the kernel nftables subsystem gets corrupted.
+# Do it here, while libxt_RTPENGINE.so is still installed and iptables can
+# still parse and delete the old rules.
+legacy_module=xt_RTPENGINE
+
+remove_legacy_rules() {
+	local cmd=$1 rule
+	command -v "$cmd" >/dev/null || return 0
+	"$cmd" -S 2>/dev/null | grep -- '-j RTPENGINE' | sed 's/^-A /-D /' | \
+	while read -r rule; do
+		set -f
+		# shellcheck disable=SC2086
+		"$cmd" $rule || true
+		set +f
+	done
+}
+
+if [ "$1" = "upgrade" ] || [ "$1" = "install" ] ; then
+	for rules in /etc/iptables/rules.v4 /etc/iptables/rules.v6 ; do
+		# iptables-restore rejects the whole filter table if it finds a
+		# RTPENGINE target and the node would boot without firewall.
+		if [ -f "$rules" ] && grep -q -- '-j RTPENGINE' "$rules" ; then
+			sed -i '/-j RTPENGINE/d' "$rules"
+		fi
+	done
+
+	if grep -qw "^${legacy_module}" /proc/modules ; then
+		systemctl stop rtpengine || true
+		remove_legacy_rules iptables
+		remove_legacy_rules ip6tables
+		if ! rmmod "$legacy_module" ; then
+			# Abort: dpkg runs abort-upgrade and the old rtpengine
+			# is started again with its iptables rule.
+			echo "ERROR: unable to unload $legacy_module kernel module." >&2
+			echo "ERROR: stop anything using it or reboot, then upgrade again." >&2
+			exit 1
+		fi
+	fi
+fi
+
+#DEBHELPER#
+
+:

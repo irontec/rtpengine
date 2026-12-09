@@ -1,0 +1,10 @@
+#!/usr/bin/dh-exec
+
+daemon/rtpengine                        /usr/sbin/
+recording-daemon/rtpengine-recording    /usr/sbin/
+perl/*                                  /usr/share/perl5/
+utils/rtpengine-ctl                     /usr/sbin/
+utils/rtpengine-ng-client               /usr/sbin/
+kernel-module/*                         /usr/src/rtpengine-26.0.30/
+etc/rtpengine.conf                      /etc/rtpengine/
+etc/rtpengine-recording.conf            /etc/rtpengine/

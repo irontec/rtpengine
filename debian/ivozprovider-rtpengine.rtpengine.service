@@ -1,0 +1,16 @@
+[Unit]
+Description=RTPEngine Mediaproxy
+After=network.target netfilter-persistent.service
+
+[Service]
+Type=forking
+PIDFile=/var/run/rtpengine.pid
+ExecStart=/usr/sbin/rtpengine --config-file /etc/rtpengine/rtpengine.conf
+# Loading nft_rtpengine next to the legacy xt_RTPENGINE module corrupts nftables
+ExecStartPre=/bin/sh -c '! grep -qw ^xt_RTPENGINE /proc/modules'
+ExecStartPre=/sbin/modprobe nft_rtpengine
+ExecStopPost=/bin/bash -c "/bin/echo del 0 > /proc/rtpengine/control"
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
